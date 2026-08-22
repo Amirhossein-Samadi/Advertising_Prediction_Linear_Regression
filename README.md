@@ -1,119 +1,118 @@
-# تحلیل Advertising
+# Advertising Analysis
 
-## هدف پروژه
-این پروژه یک pipeline ساده برای تحلیل مجموعه‌داده `Advertising.csv` است که در آن ممیزی داده، EDA، مدل‌های baseline رگرسیون خطی، تشخیص residual و مقایسه `OLS` / `Ridge` / `Lasso` انجام می‌شود. خروجی‌های عددی در terminal چاپ می‌شوند و چند نمودار `PNG` کنار فایل داده ذخیره می‌شوند.
+## Project Objective
+This project is a simple pipeline for analyzing the `Advertising.csv` dataset. It includes data auditing, EDA, baseline linear regression models, residual diagnostics, and a comparison of `OLS`, `Ridge`, and `Lasso`. Numerical outputs are printed in the terminal, and several `PNG` plots are saved next to the data file.
 
-## ساختار فایل‌ها
-- `advertising_analysis.py`: اسکریپت اصلی تحلیل
-- `Advertising.csv`: ورودی داده
-- `advertising_eda.png`: خروجی EDA
-- `residuals_vs_fitted.png`: نمودار residuals در برابر fitted values
+## File Structure
+- `advertising_analysis.py`: Main analysis script
+- `Advertising.csv`: Input dataset
+- `advertising_eda.png`: EDA output
+- `residuals_vs_fitted.png`: Residuals versus fitted values plot
 - `qq_plot.png`: Q-Q plot
-- `scale_location.png`: نمودار Scale-Location
-- `residuals_vs_leverage.png`: نمودار leverage در برابر studentized residual
-- `README.md`: توضیحات پروژه
-- `.gitignore`: الگوهای ignore برای فایل‌های موقت و خروجی‌ها
+- `scale_location.png`: Scale-Location plot
+- `residuals_vs_leverage.png`: Leverage versus studentized residuals plot
+- `README.md`: Project documentation
+- `.gitignore`: Ignore patterns for temporary files and outputs
 
-## پیش‌نیازهای نصب
-اسکریپت با Python و کتابخانه‌های زیر اجرا می‌شود:
-
+## Installation Requirements
+The script runs with Python and the following libraries:
 ```bash
 pip install pandas numpy matplotlib scipy statsmodels scikit-learn
-```
 
-## روش اجرا
-### اجرا از مسیر `/mnt/data`
-چون اسکریپت داده را نسبت به مسیر خودش می‌خواند، کافی است فایل‌ها در `/mnt/data` باشند:
+## How to Run
+### Running from `/mnt/data`
+Since the script reads the data relative to its own location, it is sufficient for all files to be located in `/mnt/data`:
 
-```bash
+bash
 cd /mnt/data
 python advertising_analysis.py
-```
 
-### اجرای عمومی
-اگر فایل‌ها را در پوشه دیگری نگه داشته‌اید، کافی است `Advertising.csv` در همان پوشه‌ای باشد که `advertising_analysis.py` قرار دارد و سپس اسکریپت را اجرا کنید:
+### General Usage
+If you keep the files in another directory, make sure that `Advertising.csv` is located in the same directory as `advertising_analysis.py`, then run the script:
 
-```bash
+bash
 python /path/to/advertising_analysis.py
-```
 
-## مراحل تحلیل
-### 1) Data audit
-اسکریپت ابتدا:
-- `shape` داده را چاپ می‌کند
-- نام ستون‌ها را نشان می‌دهد
-- تعداد `missing values` و `duplicate rows` را گزارش می‌کند
+## Analysis Steps
+### 1) Data Audit
+The script initially:
+- Prints the dataset `shape`
+- Displays the column names
+- Reports the number of `missing values` and `duplicate rows`
 
 ### 2) EDA
-روی داده‌ی عددی موارد زیر انجام می‌شود:
+The following analyses are performed on the numerical data:
 - `histogram`
 - `boxplot`
 - `correlation matrix`
 - `descriptive statistics`
 
-خروجی EDA در فایل `advertising_eda.png` ذخیره می‌شود.
+The EDA output is saved to `advertising_eda.png`.
 
-### 3) Baseline models
-سه مدل `LinearRegression` آموزش داده می‌شوند:
-- Model 1: فقط `TV`
-- Model 2: `TV` و `radio`
-- Model 3: `TV`، `radio` و `newspaper`
+### 3) Baseline Models
+Three `LinearRegression` models are trained:
 
-برای هر مدل این موارد چاپ می‌شود:
+- Model 1: `TV` only
+- Model 2: `TV` and `radio`
+- Model 3: `TV`, `radio`, and `newspaper`
+
+For each model, the following are printed:
+
 - `intercept`
 - `coefficients`
 - `MAE`
 - `RMSE`
 - `R2`
-- `5-fold CV` روی بخش train
+- `5-fold CV` on the training set
 
 ### 4) Diagnostics
-تشخیص‌ها فقط روی `Model 2` با ویژگی‌های `TV` و `radio` انجام می‌شود:
-- summary residuals روی train و test
+Diagnostics are performed only on `Model 2`, using the `TV` and `radio` features:
+
+- Residual summaries on the train and test sets
 - `Breusch-Pagan test`
 - `Shapiro-Wilk test`
-- `Pearson correlation` بین fitted values و residuals
-- 5 مشاهده با بیشترین `Cook's distance`
+- `Pearson correlation` between fitted values and residuals
+- The five observations with the highest `Cook's distance`
 
-نمودارهای diagnostics هم ذخیره می‌شوند:
+Diagnostic plots are also saved:
+
 - `residuals_vs_fitted.png`
 - `qq_plot.png`
 - `scale_location.png`
 - `residuals_vs_leverage.png`
 
 ### 5) OLS / Ridge / Lasso
-در بخش مقایسه نهایی، مدل‌های زیر روی `TV` و `radio` مقایسه می‌شوند:
+In the final comparison section, the following models are compared using `TV` and `radio`:
+
 - `OLS`
 - `Ridge`
 - `Lasso`
 
-برای `Ridge` و `Lasso` از `StandardScaler` و `GridSearchCV` با grid از `alpha` روی بازه `10^-4` تا `10^4` استفاده می‌شود. خروجی این بخش شامل test metrics، `CV RMSE`، `alpha` بهینه و ضرایب برگردانده‌شده به مقیاس اصلی است.
+For `Ridge` and `Lasso`, `StandardScaler` and `GridSearchCV` are used with an `alpha` grid ranging from `10^-4` to `10^4`. The output of this section includes test metrics, `CV RMSE`, the optimal `alpha`, and coefficients converted back to the original scale.
 
-## فایل‌های PNG خروجی
-این اسکریپت چهار فایل diagnostic و یک فایل EDA تولید می‌کند:
+## Output PNG Files
+The script generates four diagnostic files and one EDA file:
+
 - `advertising_eda.png`
 - `residuals_vs_fitted.png`
 - `qq_plot.png`
 - `scale_location.png`
 - `residuals_vs_leverage.png`
 
-همه فایل‌ها در همان دایرکتوری `advertising_analysis.py` ذخیره می‌شوند.
+All files are saved in the same directory as `advertising_analysis.py`.
 
-## نکات مربوط به ورودی `Advertising.csv`
-- ستون‌های الزامی: `TV`، `radio`، `newspaper` و `sales`
-- ستون `Unnamed: 0` اگر وجود داشته باشد، برای گزارش‌گیری استفاده می‌شود اما برای مدل‌سازی حذف می‌شود
-- داده باید عددی و قابل خواندن با `pandas.read_csv` باشد
-- اگر یکی از ستون‌های الزامی موجود نباشد، اسکریپت با `ValueError` متوقف می‌شود
+## Notes About the `Advertising.csv` Input
+- Required columns: `TV`, `radio`, `newspaper`, and `sales`
+- If the `Unnamed: 0` column exists, it is used for reporting but removed before modeling
+- The data must be numerical and readable using `pandas.read_csv`
+- If any required column is missing, the script stops with a `ValueError`
 
-## تفسیر کوتاه نتایج مورد انتظار
-بر اساس منطق اسکریپت، معمولاً `Model 2` یعنی ترکیب `TV` و `radio` به‌عنوان baseline بهتر از مدل تک‌متغیره و اغلب هم‌سطح یا بهتر از مدل سه‌متغیره دیده می‌شود. بخش regularization هم معمولاً بهبود چشمگیری نسبت به `OLS` ایجاد نمی‌کند، چون featureها کم و مسئله ساده است. در diagnostics هم باید برای نرمال‌بودن residualها، همسانی واریانس، و وجود observationهای اثرگذار دقت کرد.
+## Brief Interpretation of the Expected Results
+Based on the logic of the script, `Model 2`, which combines `TV` and `radio`, will generally perform better as a baseline than the single-variable model and will often perform similarly to or better than the three-variable model. The regularization section also typically does not produce a significant improvement over `OLS`, since there are few features and the problem is relatively simple. In the diagnostics section, attention should be paid to residual normality, homoscedasticity, and the presence of influential observations.
 
-## محدودیت‌ها
-- اسکریپت فقط linear models را بررسی می‌کند و سراغ non-linear modelها نمی‌رود
-- split آموزش/آزمون یک‌بار و با `random_state=42` انجام می‌شود
-- diagnostics فقط برای `Model 2` اجرا می‌شود
-- regularization فقط روی `TV` و `radio` مقایسه می‌شود، نه روی همه featureها
-- هیچ save از مدل نهایی یا artifacts جدی‌تر از PNGها انجام نمی‌شود
-
-## مجوز و یادداشت استفاده
-در فایل‌های موجود مجوز صریحی تعریف نشده است. این README فقط برای مستندسازی و استفاده محلی از همین اسکریپت نوشته شده است. برای استفاده مجدد یا انتشار، وضعیت license پروژه و منبع داده را جداگانه بررسی کنید.
+## Limitations
+- The script only evaluates linear models and does not cover non-linear models
+- The train/test split is performed once using `random_state=42`
+- Diagnostics are run only for `Model 2`
+- Regularization is compared only on `TV` and `radio`, not on all features
+- No final model or artifacts beyond the PNG files are saved
